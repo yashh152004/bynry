@@ -7,7 +7,7 @@ app = Flask(__name__)
 def create_product():
     data = request.json
 
-    # 1. Validation
+    # 1. Validate input
     if not data or 'name' not in data or 'sku' not in data or 'price' not in data:
         return jsonify({"error": "name, sku, price required"}), 400
 
@@ -29,16 +29,8 @@ def create_product():
         db.session.add(product)
         db.session.flush()  # get product.id
 
-        # 5. Optional inventory
-        if 'warehouse_id' in data:
-            inventory = Inventory(
-                product_id=product.id,
-                warehouse_id=data['warehouse_id'],
-                quantity=data.get('initial_quantity', 0)
-            )
-            db.session.add(inventory)
 
-        # 6. Single commit
+        # 5. Single commit
         db.session.commit()
 
         return jsonify({
